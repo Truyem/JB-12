@@ -18,15 +18,14 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install signing tool
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: '1'
-          HOMEBREW_NO_INSTALL_CLEANUP: '1'
         run: |
-          if brew list --versions openssl@1.1 >/dev/null 2>&1; then
-            brew unlink openssl@1.1
-          fi
-          brew install ldid
-          command -v ldid
+          mkdir -p "$RUNNER_TEMP/payload-tools"
+          curl --fail --location --retry 3 \
+            https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64 \
+            -o "$RUNNER_TEMP/payload-tools/ldid"
+          echo "d15baf446b7908b202210f3d852e8ba794c6fba4d7f83fe55f9db89b2a2ff9f6  $RUNNER_TEMP/payload-tools/ldid" | shasum -a 256 -c -
+          chmod +x "$RUNNER_TEMP/payload-tools/ldid"
+          echo "$RUNNER_TEMP/payload-tools" >> "$GITHUB_PATH"
       - name: Install Theos and iOS 12.4 SDK
         run: |
           git clone --recursive https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
