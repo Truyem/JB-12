@@ -758,7 +758,7 @@ function pwn() {
 
 
     //6. We've done here, get code execution
-    alert("Building JOP chain, executing stages payload!");
+    alert("Đang fix app, vui lòng bấm OK rồi chờ thông báo tiếp theo.");
     log(`[Stage 6] Prepare code execution...`);
     
     // needed to bypass seperated RW, RX JIT mitigation

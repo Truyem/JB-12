@@ -133,7 +133,7 @@ int rejailbreak_chimera(void) {
         usleep(100000u);
 
         unborrow_cr_label(getpid(), our_cr_label);
-        int state = popup(CFSTR("re-jailbreak done"), CFSTR("Choose userspace reboot or stay\n"), CFSTR("userspace reboot"), CFSTR("stay"), NULL) + 1;
+        int state = popup(CFSTR("Đã fix app thành công"), CFSTR("Khởi động lại giao diện để áp dụng, hoặc ở lại.\n"), CFSTR("Khởi động lại"), CFSTR("Để sau"), NULL) + 1;
         if (state == 2) {
             return 0;
         }
