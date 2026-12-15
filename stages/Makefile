@@ -1,4 +1,5 @@
-IOS := -Oz -fvisibility=hidden -fno-stack-protector -arch arm64 -mios-version-min=12.0 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS12.1.sdk
+SDKROOT ?= /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS12.1.sdk
+IOS := -Oz -fvisibility=hidden -fno-stack-protector -arch arm64 -mios-version-min=12.0 -isysroot $(SDKROOT)
 
 PHYSPUPPET_OBJS := $(patsubst %.m,%.o,$(wildcard physpuppet/*.c))
 

@@ -1,0 +1,58 @@
+name: Build iOS payload
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-payload.yml'
+      - 'stages/**'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install signing tool
+        run: brew install ldid
+      - name: Install Theos and iOS 12.4 SDK
+        run: |
+          git clone --recursive https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          git -C "$RUNNER_TEMP/theos" checkout cdc3404953920f96877a4701ed083f64616d7d4c
+          git -C "$RUNNER_TEMP/theos" submodule update --init --recursive
+          git clone --filter=blob:none --no-checkout https://github.com/theos/sdks.git "$RUNNER_TEMP/ios-sdks"
+          git -C "$RUNNER_TEMP/ios-sdks" sparse-checkout set iPhoneOS12.4.sdk
+          git -C "$RUNNER_TEMP/ios-sdks" checkout 0222fd5413cf4b9af096f37b4621afa2688572f7
+          mkdir -p "$RUNNER_TEMP/theos/sdks"
+          cp -R "$RUNNER_TEMP/ios-sdks/iPhoneOS12.4.sdk" "$RUNNER_TEMP/theos/sdks/"
+          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+          echo "SDKROOT=$RUNNER_TEMP/theos/sdks/iPhoneOS12.4.sdk" >> "$GITHUB_ENV"
+      - name: Build payload
+        working-directory: stages
+        run: |
+          set -o pipefail
+          chmod +x stage3/PayloadMaker.py
+          python3 build.py 2>&1 | tee ../payload-build.log
+          test -s stages
+          test -s stage3.h
+          test -s ../stages.js
+      - name: Upload payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-payload-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            stages.js
+            stages/stages
+            stages/stage3.h
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: payload-build-log
+          if-no-files-found: ignore
+          path: payload-build.log
