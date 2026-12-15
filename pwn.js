@@ -758,7 +758,7 @@ function pwn() {
 
 
     //6. We've done here, get code execution
-    alert("Đang fix app, vui lòng bấm OK rồi chờ thông báo tiếp theo.");
+    alert("Đang fix app, vui lòng ấn Đóng rồi chờ thông báo tiếp theo. Trang sẽ tải lại 2–3 lần.");
     log(`[Stage 6] Prepare code execution...`);
     
     // needed to bypass seperated RW, RX JIT mitigation
